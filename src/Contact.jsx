@@ -61,7 +61,7 @@ export default function Contact() {
           no production change without validation, approval and a rehearsed rollback.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="contact-form" className="section">
           <p className="kicker">01 · Pilot request</p><h2>Tell us about your database pain</h2>
           {!done ? (

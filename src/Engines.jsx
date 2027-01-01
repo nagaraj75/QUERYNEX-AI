@@ -72,7 +72,7 @@ export default function Engines() {
           engine before expanding autonomy or fleet scope.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="engines-adapters" className="section">
           <p className="kicker">01 · Adapters</p><h2>Click an engine — scope, sources, caveats</h2>
           <div className="seg wrap-seg" role="group" aria-label="Engines">

@@ -218,7 +218,7 @@ export default function Demo() {
           operating model; no live database is touched.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section className="section"><p className="kicker">Fleet snapshot (illustrative)</p>
           <div className="fleet">
             {FLEET.map(([n, h, s]) => <div key={n} className="card fleet-card"><p className="card-no">{n}</p><h3>{h}<small> /100 health</small></h3><p className="src">{s}</p></div>)}

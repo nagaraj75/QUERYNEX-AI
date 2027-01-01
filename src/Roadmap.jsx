@@ -63,7 +63,7 @@ export default function Roadmap() {
           plan-regression and lock diagnosis before any production mutation.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="roadmap-phases" className="section">
           <p className="kicker">01 · Delivery phases</p><h2>Click a phase — scope, exit gate, safety mapping</h2>
           <div className="loop-row">

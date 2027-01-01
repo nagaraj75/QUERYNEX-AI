@@ -44,7 +44,7 @@ export default function Metrics() {
           readings in the scorecard to see how a go/no-go review would read them.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="metrics-targets" className="section">
           <p className="kicker">01 · Pilot targets</p><h2>The seven numbers a pilot is judged on</h2>
           <div className="table-scroll"><table>

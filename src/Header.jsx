@@ -14,6 +14,7 @@ const PAGES = [
 export default function Header({ page = 'intro', sub = [] }) {
   return (
     <header className="site-head">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="nav-row">
         <a href="#top" aria-label="QUERYNEX AI home">
           <img src="/logo.png" alt="QUERYNEX AI — Autonomous Database Intelligence" className="nav-logo" />

@@ -302,7 +302,7 @@ export default function AgentsPage() {
           overrides a failed mandatory gate.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <S id="agents-orchestration" kicker="01 · Orchestration" title="Planner → Executor → Challenge → Verifier → Human → Final Gate">
           <div className="loop-row">
             {ORCH.map(([name], i) => (

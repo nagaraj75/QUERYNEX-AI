@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Header from './Header.jsx';
-import Safety from './Safety.jsx';
-import AgentsPage from './Agents.jsx';
-import Demo from './Demo.jsx';
-import Problem from './Problem.jsx';
-import Engines from './Engines.jsx';
-import Contact from './Contact.jsx';
-import Roadmap from './Roadmap.jsx';
-import Metrics from './Metrics.jsx';
+// Secondary pages load on navigation only (code-split chunks), not in the initial bundle.
+const Safety = lazy(() => import('./Safety.jsx'));
+const AgentsPage = lazy(() => import('./Agents.jsx'));
+const Demo = lazy(() => import('./Demo.jsx'));
+const Problem = lazy(() => import('./Problem.jsx'));
+const Engines = lazy(() => import('./Engines.jsx'));
+const Contact = lazy(() => import('./Contact.jsx'));
+const Roadmap = lazy(() => import('./Roadmap.jsx'));
+const Metrics = lazy(() => import('./Metrics.jsx'));
+const Loading = () => <div className="subhero"><p>Loading…</p></div>;
 
 /* Page content — see component. */
 
@@ -121,6 +123,7 @@ function Section({ id, kicker, title, children }) {
 }
 
 const routeFor = (hash, current) => {
+  if (hash === '#main-content') return current || 'intro'; // skip-link: stay on current page
   if (hash.startsWith('#/safety') || /^#safety-/.test(hash)) return 'safety';
   if (hash.startsWith('#/agents') || /^#agents-/.test(hash)) return 'agents';
   if (hash.startsWith('#/demo') || /^#demo-/.test(hash)) return 'demo';
@@ -154,14 +157,8 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  if (view === 'safety') return <Safety />;
-  if (view === 'agents') return <AgentsPage />;
-  if (view === 'demo') return <Demo />;
-  if (view === 'problem') return <Problem />;
-  if (view === 'engines') return <Engines />;
-  if (view === 'contact') return <Contact />;
-  if (view === 'roadmap') return <Roadmap />;
-  if (view === 'metrics') return <Metrics />;
+  const pages = { safety: <Safety />, agents: <AgentsPage />, demo: <Demo />, problem: <Problem />, engines: <Engines />, contact: <Contact />, roadmap: <Roadmap />, metrics: <Metrics /> };
+  if (pages[view]) return <Suspense fallback={<Loading />}>{pages[view]}</Suspense>;
 
   return <Introduction />;
 }
@@ -207,7 +204,7 @@ function Introduction() {
           semantics, transaction behaviour, authorization boundaries or business outcomes.”</blockquote>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <Section id="problem" kicker="01 · Problem" title="Why database performance work is stuck">
           <p className="lead">Not a monitoring gap — a <em>decision</em> gap. Signals exist (plans, waits, locks, resources);
             nobody has the time or the correlated view to turn them into a proven, safe change.</p>

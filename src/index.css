@@ -246,4 +246,8 @@ fieldset.field{border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1r
 .demo-viz{margin-top:.9rem}
 .demo-viz svg{max-width:560px}
 
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--amber);color:#102B45;font-weight:800;padding:.6rem 1.1rem;z-index:30;border-radius:0 0 .6rem 0}
+.skip-link:focus{left:0}
+main:focus{outline:none}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

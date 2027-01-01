@@ -87,7 +87,7 @@ export default function Problem() {
           the signals that expose it, and which agents attack it.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="problem-challenges" className="section">
           <p className="kicker">01 · Six challenges</p><h2>Click a pain point — see its anatomy</h2>
           <div className="seg wrap-seg" role="group" aria-label="Challenges">

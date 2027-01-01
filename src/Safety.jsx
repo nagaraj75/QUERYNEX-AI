@@ -194,7 +194,7 @@ export default function Safety() {
           security boundaries and availability. Performance is pursued only inside those constraints.</p>
       </div>
 
-      <main className="wrap">
+      <main id="main-content" className="wrap" tabIndex={-1}>
         <S id="safety-lifecycle" kicker="01 · Autonomy lifecycle" title="State machine — no skipped states">
           <p className="states">{STATES.map(s => s[0]).join('  →  ')}</p>
           <T heads={['State', 'Meaning', 'Permitted transition']} rows={STATES} />
