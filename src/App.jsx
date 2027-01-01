@@ -171,6 +171,7 @@ function Introduction() {
   const [filter, setFilter] = useState('All');
   const [tier, setTier] = useState(0); // start at Tier 0 — Observe
   const [gates, setGates] = useState([true, true, false, false, true]);
+  const [pipeIdx, setPipeIdx] = useState(0); // data-pipeline stage viewer
   const gatePass = gates.every(Boolean);
 
   useEffect(() => {
@@ -252,12 +253,11 @@ function Introduction() {
         </Section>
 
         <Section id="pipeline" kicker="04 · Pipeline" title="End-to-end data & decision pipeline">
-          <div className="pipeline">
-            {PIPELINE.map(([n, d], i) => (
-              <div className={`pipe-row tone-${i < 4 ? 'a' : i < 6 ? 'b' : 'c'}`} key={n} style={{ width: `${100 - i * 4}%` }}>
-                <b>{n}</b><span>{d}</span>{i < PIPELINE.length - 1 && <em>↓</em>}
-              </div>
-            ))}
+          <div className="metro-wrap">
+            <MetroTrack steps={PIPELINE.map(x => x[0])} active={pipeIdx} doneUpTo={pipeIdx - 1} onSelect={setPipeIdx} />
+            <div className="detail" key={pipeIdx} aria-live="polite">
+              <h3>Stage {pipeIdx + 1} — {PIPELINE[pipeIdx][0]}</h3><p>{PIPELINE[pipeIdx][1]}</p>
+            </div>
           </div>
         </Section>
 

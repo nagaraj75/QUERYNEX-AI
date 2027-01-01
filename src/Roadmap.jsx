@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Header from './Header.jsx';
+import MetroTrack from './MetroTrack.jsx';
 
 /* Page 8 — Roadmap. Content: PRD §17 (phases, MVP) mapped to Safety Framework §14 (M1–M6). */
 
@@ -66,12 +67,8 @@ export default function Roadmap() {
       <main id="main-content" className="wrap" tabIndex={-1}>
         <section id="roadmap-phases" className="section">
           <p className="kicker">01 · Delivery phases</p><h2>Click a phase — scope, exit gate, safety mapping</h2>
-          <div className="loop-row">
-            {PHASES.map((x, i) => (
-              <button key={x.name} className={`loop-step ${i === idx ? 'on' : ''} ${i < idx ? 'done' : ''}`} onClick={() => setIdx(i)}>
-                <b>{x.label}</b><span>{x.name.replace(/^Phase \d — /, '')}</span>{i < PHASES.length - 1 && <i>→</i>}
-              </button>
-            ))}
+          <div className="metro-wrap">
+            <MetroTrack steps={PHASES.map(x => x.name.replace(/^Phase \d — /, ''))} active={idx} doneUpTo={idx - 1} onSelect={setIdx} />
           </div>
           <div className="detail" key={idx} aria-live="polite">
             <h3>{p.name}</h3>
