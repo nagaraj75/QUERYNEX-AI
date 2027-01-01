@@ -79,6 +79,16 @@ const SCENARIOS = {
   },
 };
 
+/* Metro map geometry: snake route depot → stations 1–16 → Final Gate.
+   Segment colour = phase of destination station. Interchanges (double ring): RCA, Challenge, Risk. */
+const PHASE_COLORS = { Discover: '#1B7FA6', Diagnose: '#14919B', Design: '#7A5FBF', Challenge: '#C0392B', Validate: '#3E8B5F', Govern: '#C99A3C', Learn: '#1E7A46' };
+const METRO_PTS = [[90, 90], [270, 90], [450, 90], [630, 90], [810, 90], [990, 90],
+  [990, 250], [810, 250], [630, 250], [450, 250], [270, 250], [90, 250],
+  [90, 410], [270, 410], [450, 410], [630, 410]];
+const GATE_PT = [810, 410];
+const DEPOT_PT = [36, 90];
+const INTERCHANGE = new Set([7, 10, 13]); // RCA, Challenge, Risk & Governance (0-based)
+
 function Factory({ onInspect }) {
   const [key, setKey] = useState('slow');
   const [idx, setIdx] = useState(-1); // -1 idle, 0..15 station index
@@ -107,6 +117,7 @@ function Factory({ onInspect }) {
 
   const reset = k => { setKey(k || key); setIdx(-1); setRunning(false); };
   const pressRun = () => { if (finished) setIdx(-1); setRunning(r => !r); };
+  const [tokenX, tokenY] = idx < 0 ? DEPOT_PT : finished && terminal === -1 ? GATE_PT : METRO_PTS[idx];
 
   return (
     <div className="factory">
@@ -132,21 +143,65 @@ function Factory({ onInspect }) {
       <div className="progress" role="progressbar" aria-valuenow={Math.max(idx + 1, 0)} aria-valuemin="0" aria-valuemax={steps.length}>
         <div style={{ width: `${((idx + 1) / steps.length) * 100}%` }} />
       </div>
-      <div className="belt" aria-hidden="true"><span className="belt-job" style={{ left: `${idx < 0 ? 0 : (idx / (steps.length - 1)) * 92}%` }}>📦 job</span></div>
-
-      <div className="stations">
-        {steps.map((s, i) => {
-          const state = i < idx || (finished && i === idx) ? (i === idx && s.status === 'blocked' ? 'blocked' : s.status)
-            : i === idx ? 'active' : 'pending';
-          const icon = state === 'active' ? '⟳' : state === 'done' ? '✓' : state === 'blocked' ? '⛔' : state === 'skipped' ? '↷' : '○';
-          return (
-            <button key={s.name} className={`station st-${state}`} onClick={() => onInspect(s.name)}
-              title={`${s.name} — ${s.out}`}>
-              <span className="st-no">{i + 1}</span><b>{icon} {s.name.replace(' Agent', '').replace(' Intelligence', '')}</b>
-              <small>{s.group}{state === 'active' ? ' · processing…' : state === 'done' ? ' · done' : state === 'blocked' ? ' · STOP' : state === 'skipped' ? ' · skipped' : ''}</small>
-            </button>
-          );
-        })}
+      {/* Agent Metro Map: job token rides depot → stations → Final Gate */}
+      <div className="metro-wrap">
+        <svg viewBox="0 0 1200 520" role="img" aria-label="Agent metro map: 16 stations on phase lines from depot to Final Gate" className="metro-svg">
+          <text x={DEPOT_PT[0]} y={36} textAnchor="middle" fontSize="12" fontWeight="800" fill="#54687A">START</text>
+          {/* segments: depot→st1→…→st16→gate; colour = destination station's phase */}
+          {[DEPOT_PT, ...METRO_PTS, GATE_PT].slice(0, -1).map((from, i) => {
+            const pt = [DEPOT_PT, ...METRO_PTS, GATE_PT][i + 1];
+            const dest = i < 16 ? steps[i] : null;
+            const traveled = i <= idx || (finished && terminal === -1);
+            return <line key={i} x1={from[0]} y1={from[1]} x2={pt[0]} y2={pt[1]}
+              stroke={dest ? PHASE_COLORS[dest.group] : '#C99A3C'} strokeWidth="7" strokeLinecap="round"
+              opacity={traveled ? 1 : 0.22} />;
+          })}
+          {/* Final Gate terminus */}
+          <g>
+            <polygon points={`${GATE_PT[0]},${GATE_PT[1] - 26} ${GATE_PT[0] + 26},${GATE_PT[1]} ${GATE_PT[0]},${GATE_PT[1] + 26} ${GATE_PT[0] - 26},${GATE_PT[1]}`}
+              fill={finished && terminal === -1 ? '#3E8B5F' : finished ? '#B3543F' : '#fff'} stroke="#102B45" strokeWidth="3" />
+            <text x={GATE_PT[0]} y={GATE_PT[1] + 5} textAnchor="middle" fontSize="13" fontWeight="900"
+              fill={finished ? '#fff' : '#102B45'}>FG</text>
+            <text x={GATE_PT[0]} y={GATE_PT[1] + 48} textAnchor="middle" fontSize="13" fontWeight="800" fill="#102B45">FINAL GATE</text>
+            {finished && <text x={GATE_PT[0]} y={GATE_PT[1] + 66} textAnchor="middle" fontSize="11" fontWeight="800" fill={terminal === -1 ? '#175C38' : '#B3543F'}>{terminal === -1 ? 'PASS' : 'BLOCKED'}</text>}
+          </g>
+          {/* stations */}
+          {steps.map((s, i) => {
+            const [x, y] = METRO_PTS[i];
+            const state = i < idx || (finished && i === idx) ? (i === idx && s.status === 'blocked' ? 'blocked' : s.status)
+              : i === idx ? 'active' : 'pending';
+            const fill = state === 'done' ? '#3E8B5F' : state === 'active' ? '#F5B84C' : state === 'blocked' ? '#B3543F' : '#fff';
+            const numCol = state === 'done' || state === 'blocked' ? '#fff' : '#102B45';
+            const label = s.name.replace(' Agent', '').replace(' Intelligence', '');
+            return (
+              <g key={s.name} className="metro-station" tabIndex={0} role="button"
+                aria-label={`${s.name}, ${s.group}, ${state}`} onClick={() => onInspect(s.name)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onInspect(s.name); }}>
+                <title>{`${s.name} (${s.group}) — ${s.out}`}</title>
+                {state === 'active' && <circle cx={x} cy={y} r="24" fill="#F5B84C" opacity="0.45" className="metro-halo" />}
+                {INTERCHANGE.has(i) && <circle cx={x} cy={y} r="23" fill="none" stroke={PHASE_COLORS[s.group]} strokeWidth="3" />}
+                <circle cx={x} cy={y} r="16" fill={fill} stroke={state === 'skipped' ? '#9AB4C4' : '#102B45'} strokeWidth="2.5"
+                  strokeDasharray={state === 'skipped' ? '4 3' : undefined} />
+                <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fontWeight="900" fill={numCol}>{state === 'blocked' ? '✕' : i + 1}</text>
+                <text x={x} y={y + 40} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#102B45">{label}</text>
+                {state !== 'pending' && (
+                  <text x={x} y={y + 58} textAnchor="middle" fontSize="11" fontWeight="800"
+                    fill={state === 'done' ? '#175C38' : state === 'blocked' ? '#B3543F' : state === 'active' ? '#7A5510' : '#54687A'}>
+                    {state === 'active' ? '⟳ PROCESSING' : state === 'done' ? '✓ DONE' : state === 'blocked' ? '⛔ STOP' : '↷ SKIPPED'}
+                  </text>)}
+              </g>
+            );
+          })}
+          {/* job token */}
+          <g className="metro-token" style={{ transform: `translate(${tokenX}px, ${tokenY - 30}px)` }}>
+            <circle r="13" fill="#102B45" stroke="#F5B84C" strokeWidth="3" />
+            <text y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill="#F5B84C">JOB</text>
+          </g>
+        </svg>
+        <p className="metro-legend">
+          {Object.entries(PHASE_COLORS).map(([g, col]) => <span key={g}><i style={{ background: col }} />{g}</span>)}
+          <span className="src">Double ring = interchange station (Root Cause · Challenge · Risk) · click any station to inspect it in the roster ↓</span>
+        </p>
       </div>
 
       <div className="two-col factory-logs">
@@ -254,8 +309,9 @@ export default function AgentsPage() {
             DESIGN (Index, SQL, Config) → CHALLENGE → VALIDATE (Correctness, Simulation) → GOVERN (Risk, Execution) → LEARN (Outcome)</p>
         </S>
 
-        <S id="agents-factory" kicker="02 · Factory pipeline" title="Watch a job move through the agent factory">
-          <p className="lead">Factory model: one job enters, every station either processes it, skips it (with a reason),
+        <S id="agents-factory" kicker="02 · Agent Metro" title="Ride the Agent Metro — depot to Final Gate">
+          <p className="lead">The pipeline as a metro map: 16 stations on seven phase lines, with interchange stations
+            where lines meet. One job token rides the route — every station processes it, skips it (with a reason),
             or <b>stops the line</b>. Nothing reaches production unless it clears all 16 stations and the Final Gate.</p>
           <Factory onInspect={name => { setSelected(name); document.getElementById('agents-roster')?.scrollIntoView({ behavior: 'smooth' }); }} />
         </S>

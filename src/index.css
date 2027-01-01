@@ -230,4 +230,17 @@ fieldset.field{border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1r
 .chip-bad{background:#FBEDE8;color:#8A3524;border:1px solid #EFc9BC}
 .chip-none{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
 
+/* Agent Metro Map (Agents page) */
+.metro-wrap{background:#FBFDFE;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;margin:1rem 0}
+.metro-svg{width:100%;height:auto;display:block}
+.metro-token{transition:transform .55s ease}
+.metro-halo{animation:metroPulse 1s ease-in-out infinite}
+@keyframes metroPulse{50%{opacity:.12}}
+.metro-station{cursor:pointer}
+.metro-station:focus{outline:none}
+.metro-station:focus circle:first-of-type{stroke:var(--amber);stroke-width:4}
+.metro-legend{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:.4rem 0 0;font-size:.82rem;font-weight:700;color:var(--navy)}
+.metro-legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.metro-legend .src{font-weight:400}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
