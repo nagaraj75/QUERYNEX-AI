@@ -141,6 +141,11 @@ export default function Demo() {
   const [deployed, setDeployed] = useState(false);
   const [rolledBack, setRolledBack] = useState(false);
   const [log, setLog] = useState([]);
+  const auditRef = useRef(null);
+  useEffect(() => { // keep newest audit entry visible as the box grows
+    const el = auditRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [log]);
   const [scores, setScores] = useState([3, 3, 3, 2, 3, 2]);
   const risk = Math.round(scores.reduce((s, v, i) => s + (v / 5) * RISK_DIMS[i][1], 0));
   const band = risk <= 24 ? 'Low' : risk <= 49 ? 'Moderate' : risk <= 74 ? 'High' : 'Critical';
@@ -303,7 +308,7 @@ export default function Demo() {
 
         <section id="demo-audit" className="section">
           <p className="kicker">03 · Audit trail</p><h2>Every action, timestamped in the log</h2>
-          <div className="console" aria-live="polite">
+          <div className="console" ref={auditRef} aria-live="polite">
             {log.length === 0 && <p><span className="lg-dim">$ audit log empty — run the demo</span></p>}
             {log.map((l, i) => <p key={i} className={l.startsWith('⛔') || l.startsWith('✕') ? 'lg-bad' : l.startsWith('✓') || l.startsWith('✅') ? 'lg-ok' : ''}>{l}</p>)}
           </div>

@@ -195,7 +195,7 @@ tbody th{background:var(--soft);color:var(--navy);white-space:nowrap}
 .station.st-skipped{opacity:.55;border-style:dashed}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #FBE3B0}}
 .factory-logs{margin-top:.6rem}
-.console{background:#0B2236;color:#CBE7F5;border-radius:.7rem;padding:1rem 1.2rem;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:11rem;max-height:18rem;overflow:auto}
+.console{background:#0B2236;color:#CBE7F5;border-radius:.7rem;padding:1rem 1.2rem;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:11rem;max-height:34rem;overflow:auto;scroll-behavior:smooth}
 .console p{margin:.25rem 0}
 .lg-ok{color:#7FD6A4;font-weight:700}.lg-bad{color:#FF9D8A;font-weight:700}.lg-dim{color:#7FA8BE}
 .factory-outcome.bad{background:#FBEDE8;border-color:#EFc9BC}

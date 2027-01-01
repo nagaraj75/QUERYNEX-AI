@@ -103,6 +103,7 @@ function Factory({ onInspect }) {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
   const timer = useRef(null);
+  const logRef = useRef(null);
   const sc = SCENARIOS[key];
   const steps = EXEC_ORDER.map(ci => {
     const a = AGENTS[ci];
@@ -112,6 +113,12 @@ function Factory({ onInspect }) {
   const terminal = steps.findIndex(s => s.status === 'blocked');
   const lastAdv = terminal === -1 ? steps.length - 1 : terminal;
   const finished = idx >= lastAdv && idx >= 0;
+
+  // Keep newest log line visible: scroll the box to bottom whenever a station completes.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [idx, key]);
 
   useEffect(() => {
     if (!running) return;
@@ -217,7 +224,7 @@ function Factory({ onInspect }) {
       <div className="two-col factory-logs">
         <div>
           <h3 className="sub">Line log</h3>
-          <div className="console" aria-live="polite">
+          <div className="console" ref={logRef} aria-live="polite">
             {idx < 0 && <p><span className="lg-dim">$ line idle — press “Run pipeline”</span></p>}
             {steps.slice(0, idx + 1).map((s, i) => (
               <p key={s.name}><span className={s.status === 'blocked' ? 'lg-bad' : s.status === 'skipped' ? 'lg-dim' : 'lg-ok'}>
