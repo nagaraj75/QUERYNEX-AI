@@ -79,15 +79,23 @@ const SCENARIOS = {
   },
 };
 
-/* Metro map geometry: snake route depot → stations 1–16 → Final Gate.
-   Segment colour = phase of destination station. Interchanges (double ring): RCA, Challenge, Risk. */
+/* Metro map geometry: snake route depot → 16 stations → Final Gate, travelled in
+   PHASE execution order (Discover → Diagnose → Design → Challenge → Validate →
+   Govern → Learn), NOT catalogue order. Station numbers shown are catalogue IDs
+   (roster numbering); route position is travel order. Segment colour = destination
+   phase, so each phase reads as one continuous line. Interchanges (double ring)
+   at route positions RCA, Challenge, Risk. */
 const PHASE_COLORS = { Discover: '#1B7FA6', Diagnose: '#14919B', Design: '#7A5FBF', Challenge: '#C0392B', Validate: '#3E8B5F', Govern: '#C99A3C', Learn: '#1E7A46' };
 const METRO_PTS = [[90, 90], [270, 90], [450, 90], [630, 90], [810, 90], [990, 90],
   [990, 250], [810, 250], [630, 250], [450, 250], [270, 250], [90, 250],
   [90, 410], [270, 410], [450, 410], [630, 410]];
 const GATE_PT = [810, 410];
 const DEPOT_PT = [36, 90];
-const INTERCHANGE = new Set([7, 10, 13]); // RCA, Challenge, Risk & Governance (0-based)
+const INTERCHANGE = new Set([6, 10, 13]); // route positions: RCA, Challenge, Risk & Governance (0-based)
+/* Exhibition order = catalogue indices travelled by phase:
+   Fleet0 Telemetry1 | Workload2 Plan3 Transaction5 Resource6 RCA7 | Index4 SQL8 Config9 |
+   Challenge10 | Correctness11 Simulation12 | Risk13 Execution14 | Outcome15 */
+const EXEC_ORDER = [0, 1, 2, 3, 5, 6, 7, 4, 8, 9, 10, 11, 12, 13, 14, 15];
 
 function Factory({ onInspect }) {
   const [key, setKey] = useState('slow');
@@ -96,9 +104,10 @@ function Factory({ onInspect }) {
   const [speed, setSpeed] = useState(1);
   const timer = useRef(null);
   const sc = SCENARIOS[key];
-  const steps = AGENTS.map(a => {
+  const steps = EXEC_ORDER.map(ci => {
+    const a = AGENTS[ci];
     const o = sc.overrides[a[0]];
-    return { name: a[0], group: a[1], status: o ? o[0] : 'done', out: o ? o[1] : a[3] };
+    return { name: a[0], group: a[1], catalog: ci + 1, status: o ? o[0] : 'done', out: o ? o[1] : a[3] };
   });
   const terminal = steps.findIndex(s => s.status === 'blocked');
   const lastAdv = terminal === -1 ? steps.length - 1 : terminal;
@@ -126,7 +135,8 @@ function Factory({ onInspect }) {
           <button key={k} className={key === k ? 'on' : ''} onClick={() => reset(k)}>{s.label}</button>
         ))}
       </div>
-      <p><b>Job on the line:</b> <code>{sc.job}</code><br /><span className="src">{sc.note}</span></p>
+      <p><b>Job on the line:</b> <code>{sc.job}</code><br /><span className="src">{sc.note}</span><br />
+        <span className="src">Route = phase order (Discover → Diagnose → Design → Challenge → Validate → Govern → Learn). Station numbers are catalogue IDs from the roster below — travel order differs from catalogue order by design.</span></p>
 
       <div className="factory-controls">
         <button className="btn" onClick={pressRun}>{running ? '⏸ Pause line' : finished ? '↺ Run again' : idx < 0 ? '▶ Run pipeline' : '▶ Resume'}</button>
@@ -182,7 +192,7 @@ function Factory({ onInspect }) {
                 {INTERCHANGE.has(i) && <circle cx={x} cy={y} r="23" fill="none" stroke={PHASE_COLORS[s.group]} strokeWidth="3" />}
                 <circle cx={x} cy={y} r="16" fill={fill} stroke={state === 'skipped' ? '#9AB4C4' : '#102B45'} strokeWidth="2.5"
                   strokeDasharray={state === 'skipped' ? '4 3' : undefined} />
-                <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fontWeight="900" fill={numCol}>{state === 'blocked' ? '✕' : i + 1}</text>
+                <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fontWeight="900" fill={numCol}>{state === 'blocked' ? '✕' : s.catalog}</text>
                 <text x={x} y={y + 40} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#102B45">{label}</text>
                 {state !== 'pending' && (
                   <text x={x} y={y + 58} textAnchor="middle" fontSize="11" fontWeight="800"
@@ -211,7 +221,7 @@ function Factory({ onInspect }) {
             {idx < 0 && <p><span className="lg-dim">$ line idle — press “Run pipeline”</span></p>}
             {steps.slice(0, idx + 1).map((s, i) => (
               <p key={s.name}><span className={s.status === 'blocked' ? 'lg-bad' : s.status === 'skipped' ? 'lg-dim' : 'lg-ok'}>
-                [{i + 1}/16] {s.status.toUpperCase()}</span> {s.name}: {s.out}</p>
+                [step {i + 1} · agent #{s.catalog}] {s.status.toUpperCase()}</span> {s.name}: {s.out}</p>
             ))}
             {finished && <p className="lg-dim">$ line stopped — see outcome →</p>}
           </div>
