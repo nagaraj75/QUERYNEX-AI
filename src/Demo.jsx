@@ -70,6 +70,63 @@ function Bars({ rows }) {
   );
 }
 
+/* Diagnose visuals (illustrative, scenario-specific) */
+function PlanDiff({ unsafe }) {
+  const box = (x, y, w, title, sub, stroke) => (
+    <g fontSize="12">
+      <rect x={x} y={y} width={w} height="44" rx="7" fill="#fff" stroke={stroke} strokeWidth="2.5" />
+      <text x={x + w / 2} y={y + 19} textAnchor="middle" fontWeight="800" fill="#102B45">{title}</text>
+      <text x={x + w / 2} y={y + 36} textAnchor="middle" fill="#54687A">{sub}</text>
+    </g>
+  );
+  return (
+    <div className="demo-viz">
+      <svg viewBox="0 0 540 168" role="img" aria-label="Execution plan comparison" className="bars-svg">
+        <text x="105" y="18" textAnchor="middle" fontSize="12" fontWeight="800" fill="#B3543F">CURRENT PLAN (slow)</text>
+        <text x="435" y="18" textAnchor="middle" fontSize="12" fontWeight="800" fill={unsafe ? '#B3543F' : '#175C38'}>{unsafe ? 'CANDIDATE (unsafe)' : 'CANDIDATE PLAN'}</text>
+        {box(25, 30, 170, 'Seq Scan · orders', 'filter customer_id = ?', '#B3543F')}
+        {box(45, 92, 150, 'Rows', 'est 10 / actual 2.4M', '#B3543F')}
+        <line x1="110" y1="74" x2="120" y2="92" stroke="#54687A" strokeWidth="2" />
+        {unsafe
+          ? box(345, 30, 185, 'JOIN removed', 'faster — but semantics differ', '#B3543F')
+          : box(330, 30, 200, 'Index Scan · idx_orders_cust', 'index-only, targeted rows', '#3E8B5F')}
+        {box(355, 92, 170, unsafe ? '✕ NULL rows dropped' : 'Rows', unsafe ? 'duplicates collapsed' : 'est 9.8k / actual 10.2k', unsafe ? '#B3543F' : '#3E8B5F')}
+        <line x1="440" y1="74" x2="440" y2="92" stroke="#54687A" strokeWidth="2" />
+        <line x1="212" y1="52" x2="328" y2="52" stroke="#102B45" strokeWidth="2.5" markerEnd="url(#arr)" />
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#102B45" /></marker></defs>
+        <text x="270" y="150" textAnchor="middle" fontSize="12" fill="#54687A">
+          {unsafe ? 'Plan looks cheaper — Correctness will reject it at Validate (step 6).' : 'Diagnosis: stale statistics flipped the plan; estimates are off by ~240×.'}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+function LockGraph() {
+  return (
+    <div className="demo-viz">
+      <svg viewBox="0 0 540 176" role="img" aria-label="Blocking chain graph" className="bars-svg">
+        <text x="110" y="18" textAnchor="middle" fontSize="12" fontWeight="800" fill="#B3543F">BLOCKER</text>
+        <text x="435" y="18" textAnchor="middle" fontSize="12" fontWeight="800" fill="#102B45">BLOCKED (×37 sessions)</text>
+        <rect x="25" y="62" width="180" height="54" rx="8" fill="#FBEDE8" stroke="#B3543F" strokeWidth="2.5" />
+        <text x="115" y="86" textAnchor="middle" fontSize="13" fontWeight="800" fill="#102B45">Batch txn T-8841</text>
+        <text x="115" y="105" textAnchor="middle" fontSize="12" fill="#54687A">age 14m · holds lock on orders</text>
+        {[28, 70, 112].map((y, i) => (
+          <g key={y} fontSize="12">
+            <rect x="340" y={y} width="185" height="36" rx="7" fill="#fff" stroke="#7FA8BE" strokeWidth="2" />
+            <text x="432" y={y + 23} textAnchor="middle" fontWeight="700" fill="#14232E">
+              {i === 0 ? 'checkout query #90210' : i === 1 ? 'reporting query #90211' : `+ ${34} more sessions waiting`}
+            </text>
+            <line x1="205" y1="89" x2="338" y2={y + 18} stroke="#B3543F" strokeWidth="2" markerEnd="url(#arr2)" />
+          </g>
+        ))}
+        <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#B3543F" /></marker></defs>
+        <text x="270" y="168" textAnchor="middle" fontSize="12" fill="#54687A">Diagnosis: transaction scope + batch schedule — killing the blocker is not an autonomous action.</text>
+      </svg>
+    </div>
+  );
+}
+
 export default function Demo() {
   const [scKey, setScKey] = useState(() => { // deep-link: #/demo?scenario=lock|slow|unsafe (from Problem page)
     const m = location.hash.match(/scenario=(slow|lock|unsafe)/);
@@ -198,6 +255,7 @@ export default function Demo() {
               <p>{step < 0 ? 'Evidence, participating agents and gate results appear here as each step completes.'
                 : STEPS[step][2]}</p>
               {step >= 0 && <p><b>Agents:</b> <span className="src">{STEPS[step][1]}</span></p>}
+              {step >= 2 && (scKey === 'lock' ? <LockGraph /> : <PlanDiff unsafe={scKey === 'unsafe'} />)}
               {awaiting && (
                 <div className="approve-box">
                   <label>Approver (required)<input type="text" placeholder="e.g. dba-lead@corp" value={approvedBy}

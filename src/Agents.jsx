@@ -85,7 +85,7 @@ const SCENARIOS = {
    (roster numbering); route position is travel order. Segment colour = destination
    phase, so each phase reads as one continuous line. Interchanges (double ring)
    at route positions RCA, Challenge, Risk. */
-const PHASE_COLORS = { Discover: '#1B7FA6', Diagnose: '#14919B', Design: '#7A5FBF', Challenge: '#C0392B', Validate: '#3E8B5F', Govern: '#C99A3C', Learn: '#1E7A46' };
+const PHASE_COLORS = { Discover: '#1B7FA6', Diagnose: '#0FA3A3', Design: '#7A5FBF', Challenge: '#C0392B', Validate: '#3E8B5F', Govern: '#C99A3C', Learn: '#1E7A46' };
 const METRO_PTS = [[90, 90], [270, 90], [450, 90], [630, 90], [810, 90], [990, 90],
   [990, 250], [810, 250], [630, 250], [450, 250], [270, 250], [90, 250],
   [90, 410], [270, 410], [450, 410], [630, 410]];

@@ -243,4 +243,7 @@ fieldset.field{border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1r
 .metro-legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
 .metro-legend .src{font-weight:400}
 
+.demo-viz{margin-top:.9rem}
+.demo-viz svg{max-width:560px}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
