@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Header from './Header.jsx';
+import MetroTrack from './MetroTrack.jsx';
 
 /* Page content — see component. */
 
@@ -246,12 +247,9 @@ export default function Demo() {
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></label>
           </div>
 
-          <div className="loop-row demo-loop">
-            {STEPS.map(([name], i) => (
-              <div key={name} className={`loop-step static ${i === step ? 'on' : ''} ${i < step ? 'done' : ''} ${sc.gateFail === i && step >= i ? 'failed' : ''}`}>
-                <b>{i < step || (i === step && !blocked && !awaiting) ? '✓' : i + 1}</b><span>{name}</span>{i < 8 && <i>→</i>}
-              </div>
-            ))}
+          <div className="metro-wrap">
+            <MetroTrack steps={STEPS.map(x => x[0])} doneUpTo={step}
+              failedIdx={sc.gateFail >= 0 && step >= sc.gateFail ? sc.gateFail : -1} tokenIdx={Math.max(step, 0)} />
           </div>
 
           <div className="two-col demo-panels">

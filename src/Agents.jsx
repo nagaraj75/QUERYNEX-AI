@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Header from './Header.jsx';
+import MetroTrack from './MetroTrack.jsx';
 
 /* Page content — see component. */
 
@@ -311,12 +312,8 @@ export default function AgentsPage() {
 
       <main id="main-content" className="wrap" tabIndex={-1}>
         <S id="agents-orchestration" kicker="01 · Orchestration" title="Planner → Executor → Challenge → Verifier → Human → Final Gate">
-          <div className="loop-row">
-            {ORCH.map(([name], i) => (
-              <button key={name} className={`loop-step ${i === orch ? 'on' : ''}`} onClick={() => setOrch(i)}>
-                <b>{i + 1}</b><span>{name}</span>{i < ORCH.length - 1 && <i>→</i>}
-              </button>
-            ))}
+          <div className="metro-wrap">
+            <MetroTrack steps={ORCH.map(x => x[0])} active={orch} doneUpTo={orch - 1} onSelect={setOrch} />
           </div>
           <div className="detail" key={orch}>
             <h3>{orch + 1}. {ORCH[orch][0]}</h3><p>{ORCH[orch][1]}</p>

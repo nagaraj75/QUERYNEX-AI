@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Header from './Header.jsx';
+import MetroTrack from './MetroTrack.jsx';
 // Secondary pages load on navigation only (code-split chunks), not in the initial bundle.
 const Safety = lazy(() => import('./Safety.jsx'));
 const AgentsPage = lazy(() => import('./Agents.jsx'));
@@ -238,13 +239,9 @@ function Introduction() {
         </Section>
 
         <Section id="loop" kicker="03 · Flow" title="The autonomous optimization control loop">
-          <div className="loop-row">
-            {LOOP.map(([name], i) => (
-              <button key={name} className={`loop-step ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`}
-                onClick={() => { setStep(i); setPlaying(false); }}>
-                <b>{i + 1}</b><span>{name}</span>{i < LOOP.length - 1 && <i>→</i>}
-              </button>
-            ))}
+          <div className="metro-wrap">
+            <MetroTrack steps={LOOP.map(x => x[0])} active={step} doneUpTo={step - 1}
+              onSelect={i => { setStep(i); setPlaying(false); }} />
           </div>
           <div className="detail" key={step}>
             <h3>Step {step + 1} — {LOOP[step][0]}: <small>{LOOP[step][1]}</small></h3>

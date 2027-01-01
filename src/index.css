@@ -250,4 +250,8 @@ fieldset.field{border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1r
 .skip-link:focus{left:0}
 main:focus{outline:none}
 
+/* MetroTrack (shared step pipelines) */
+.metro-track-svg{width:100%;height:auto;display:block;overflow:visible}
+.mt-token{transition:transform .5s ease}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
